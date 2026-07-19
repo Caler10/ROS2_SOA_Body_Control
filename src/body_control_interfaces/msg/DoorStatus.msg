@@ -1,0 +1,10 @@
+bool front_left_locked
+bool front_right_locked
+bool rear_left_locked
+bool rear_right_locked
+bool trunk_locked
+bool front_left_open
+bool front_right_open
+bool rear_left_open
+bool rear_right_open
+bool trunk_open

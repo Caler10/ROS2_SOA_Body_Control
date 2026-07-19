@@ -1,0 +1,75 @@
+# 第一阶段：构建阶段（builder）
+FROM ubuntu:22.04 AS builder
+
+# 避免交互
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 安装编译工具
+RUN apt-get update && apt-get install -y \
+    curl gnupg lsb-release \
+    build-essential cmake \
+    && rm -rf /var/lib/apt/lists/*
+
+# 添加 ROS2 源（用于安装 ros-base 头文件）
+RUN curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/ros2.list > /dev/null
+
+# 安装 ROS2 基础包和项目编译依赖
+RUN apt-get update && apt-get install -y \
+    ros-humble-ros-base \
+    ros-humble-can-msgs \
+    libgpiod-dev \
+    libsocketcan-dev \
+    python3-colcon-common-extensions \
+    && rm -rf /var/lib/apt/lists/*
+
+# 设置工作空间
+WORKDIR /ros2_ws
+# 复制源代码
+COPY src/ ./src/
+
+# 编译所有包 （必要时可切换Debug模式）
+RUN . /opt/ros/humble/setup.sh && colcon build \
+    --packages-select body_control_interfaces body_control_cpp \
+    --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+# 第二阶段：运行阶段（runtime）
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+# 添加 ROS2 源
+RUN apt-get update && apt-get install -y \
+    curl gnupg lsb-release \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key -o /usr/share/keyrings/ros-archive-keyring.gpg && \
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] http://packages.ros.org/ros2/ubuntu $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/ros2.list > /dev/null
+
+# 安装运行时依赖（仅运行所需，ROS2 基础库，GPIO 和 CAN 运行时库，可选工具）
+RUN apt-get update && apt-get install -y \
+    ros-humble-ros-base \
+    ros-humble-rmw-cyclonedds-cpp \
+    ros-humble-can-msgs \
+    gpiod \
+    libgpiod2 \
+    libsocketcan2 \
+    can-utils \
+    ros-humble-ros2-socketcan \
+    gdb \
+    && rm -rf /var/lib/apt/lists/*
+
+# 复制编译产物（install目录下）
+COPY --from=builder /ros2_ws/install /ros2_ws/install
+
+# 设置环境变量
+ENV ROS_DOMAIN_ID=24
+ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+# 添加 source 命令到 bashrc，以便进入容器时自动加载
+RUN echo "source /ros2_ws/install/setup.bash" >> ~/.bashrc
+
+# 设置容器启动后的默认工作目录
+WORKDIR /ros2_ws
+
+# 默认命令
+CMD ["/bin/bash", "-c", "source /opt/ros/humble/setup.sh && source /ros2_ws/install/setup.bash && exec ros2 launch body_control_cpp body_control_real.launch.py"]

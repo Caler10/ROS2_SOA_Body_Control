@@ -1,0 +1,5 @@
+string service_name
+string service_type
+---
+bool success
+string message

@@ -1,0 +1,4 @@
+string service_name
+string service_type
+bool available
+builtin_interfaces/Time last_heartbeat

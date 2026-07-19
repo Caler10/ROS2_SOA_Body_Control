@@ -1,0 +1,42 @@
+# ROS2 workspace ignore rules
+build/
+install/
+log/
+*.log
+*.log.*
+*.db
+*.db-journal
+
+# Colcon and CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+colcon_*.*
+colcon_*/*.json
+
+# ROS2 package build artifacts
+**/build/
+**/install/
+**/log/
+**/CMakeFiles/
+**/CMakeCache.txt
+**/cmake_install.cmake
+**/Makefile
+
+# VS Code
+.vscode/
+
+# Editor files
+*.swp
+*~
+*.tmp
+*.bak
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/

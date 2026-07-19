@@ -1,0 +1,10 @@
+# 请求
+uint32 id
+uint8 dlc
+uint8[8] data
+bool is_extended
+bool is_remote
+---
+# 响应
+bool success
+string message

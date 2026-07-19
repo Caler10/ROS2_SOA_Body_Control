@@ -1,0 +1,37 @@
+{
+    "name": "ROS2 Humble Dev",
+    "image": "ubuntu:22.04",
+    "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+            "installZsh": true,
+            "installOhMyZsh": true,
+            "upgradePackages": true
+        }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-azuretools.vscode-docker",
+                "github.copilot",
+                "twxs.cmake",
+                "ms-vscode.cmake-tools"
+            ]
+        }
+    },
+    "postCreateCommand": "bash .devcontainer/setup.sh",
+    "mounts": [
+        "source=/dev,target=/dev,type=bind"
+    ],
+    "runArgs": ["--privileged", "--network=host"],
+    // "containerEnv": {
+    //     // 需要先打开代理以访问外网，ROS2\Docker镜像下载安装需要
+    //     "http_proxy": "http://127.0.0.1:7890",
+    //     "https_proxy": "http://127.0.0.1:7890",
+    //     // 某些工具（如 curl、wget）可能同时需要大写版本的 HTTP_PROXY/HTTPS_PROXY
+    //     "HTTP_PROXY": "http://127.0.0.1:7890",
+    //     "HTTPS_PROXY": "http://127.0.0.1:7890"
+    // },
+    "workspaceFolder": "/ros2_ws",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/ros2_ws,type=bind"
+}
